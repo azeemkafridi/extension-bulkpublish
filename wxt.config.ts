@@ -38,7 +38,7 @@ export default defineConfig({
       ? {
           // The App Store packager refuses an upload whose manifest name
           // differs from the app's product name.
-          name: 'BulkPublish for Safari',
+          name: 'BulkPublish Extension',
           // Safari recolours a one-colour toolbar icon to match its own
           // buttons (#E7E7E7 on the dark toolbar), so a single black glyph
           // serves both appearances. The colour logo stays the app icon.

@@ -20,3 +20,9 @@ function openPreferences() {
 }
 
 document.querySelector('button.open-preferences').addEventListener('click', openPreferences);
+
+// Plans are bought on the website; the app opens it in the default browser.
+document.querySelector('a.open-pricing').addEventListener('click', (event) => {
+    event.preventDefault();
+    webkit.messageHandlers.controller.postMessage('open-pricing');
+});

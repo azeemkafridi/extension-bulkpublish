@@ -24,16 +24,24 @@ Bump `CURRENT_PROJECT_VERSION` on every upload (and `MARKETING_VERSION` with
 
 ## App Review rules this build depends on
 
-- **3.1.1 / 3.1.3(f)** — the Safari build must show no prices, credit balances
-  or "upgrade" prompts. `lib/store-copy.js` strips purchase sentences from every
-  server message, and `CostTable` drops its price column under `IS_SAFARI`.
-  New UI that can show plan or price text must go through `storeSafe`.
+- **3.1.1** — build 5 was rejected again for selling plans outside the app;
+  arguing 3.1.3(f) does not work. The app is sold on the **United States
+  storefront only**, where a link out to the website's checkout is allowed:
+  the host app's "See plans and pricing" link opens the pricing page in the
+  default browser, and Settings in the popup links there too. Do not add
+  other storefronts in App Store Connect unless in-app purchase is added. The
+  popup still hides prices and credit balances and `lib/store-copy.js` still
+  strips purchase sentences from server messages; that is belt and braces,
+  not a requirement.
 - **2.1** — the host app's button must never be a dead end. When Safari has not
   registered the extension yet, `showPreferencesForExtension` errors
   (`SFErrorDomain` 1) or never calls back; `ViewController` then opens Safari
   itself after 3 s and shows manual steps. Build 4 was rejected for this.
-- **5.2.5** — no "Safari" in the App Store subtitle or keywords, and no Safari
-  imagery in screenshots. The product name "BulkPublish for Safari" is
-  required to match the manifest name (see `wxt.config.ts`).
+- **5.2.5** — no "Safari" in the App Store **name**, subtitle or keywords,
+  and no Safari imagery in screenshots. Build 5 was rejected for the name
+  "BulkPublish for Safari". The app's product name and the Safari manifest
+  name are both "BulkPublish Extension" and must match (the packager refuses a
+  mismatch). The Xcode targets and folder keep their old names; only
+  `PRODUCT_NAME` and the display names changed, so the bundle ids are intact.
 - Review notes must include a demo account on a paid plan plus an API key: the
   Free plan's 10 API requests a day run out within minutes of status polling.

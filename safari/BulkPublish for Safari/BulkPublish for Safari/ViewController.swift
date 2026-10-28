@@ -9,6 +9,7 @@ import WebKit
 
 let extensionBundleIdentifier = "com.bulkpublish.safari.Extension"
 let safariBundleIdentifier = "com.apple.Safari"
+let pricingURL = URL(string: "https://www.bulkpublish.com/pricing/")!
 
 class ViewController: NSViewController, WKNavigationDelegate, WKScriptMessageHandler {
 
@@ -49,6 +50,12 @@ class ViewController: NSViewController, WKNavigationDelegate, WKScriptMessageHan
     }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        // Plans are sold on the website. US-storefront apps may link out to it
+        // (App Review 3.1.1(a)); NSWorkspace opens the default browser.
+        if message.body as? String == "open-pricing" {
+            NSWorkspace.shared.open(pricingURL)
+            return
+        }
         guard message.body as? String == "open-preferences" else { return }
 
         // Safari answers this in well under a second when it knows the

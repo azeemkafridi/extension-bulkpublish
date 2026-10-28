@@ -111,6 +111,16 @@ export function Settings( {
 							</a>
 							. Stored only in this browser's extension storage — never synced.
 						</p>
+						<p className="bp-setting-hint">
+							<a
+								href="https://www.bulkpublish.com/pricing/"
+								target="_blank"
+								rel="noopener noreferrer"
+								className="bp-link"
+							>
+								See plans and pricing
+							</a>
+						</p>
 						<div className="bp-setting-actions">
 							<Button onClick={ save } loading={ saving } disabled={ ! keyInput.trim() }>
 								Save &amp; verify
