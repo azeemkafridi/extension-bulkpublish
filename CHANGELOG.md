@@ -11,7 +11,8 @@
   subscribed after it was connected.
 - **Media limits match BulkPublish.** X posts take up to 20 images (was 4),
   Instagram carousels up to 20 items (was 10), and a TikTok photo slideshow
-  can be a single image (was at least 2).
+  can be a single image (was at least 2). A part of an X thread takes up to
+  20 images or one video (was 4 images, no video).
 
 ## 0.2.0 (2026-10-09)
 

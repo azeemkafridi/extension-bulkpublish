@@ -135,5 +135,22 @@ test( 'thread media uses the strictest selected platform rule', () => {
 		mediaItems: { 1: { mimeType: 'video/mp4' }, 2: { mimeType: 'image/jpeg' } },
 	} );
 	assert.match( errors.join( ' ' ), /up to 1 media file/ );
-	assert.match( errors.join( ' ' ), /images, not video/ );
+	assert.match( errors.join( ' ' ), /cannot mix images and video/ );
+
+	const blueskyVideo = validateThread( {
+		channels: [ { platform: 'x' }, { platform: 'bluesky' } ],
+		parts: [ { content: 'One', mediaFileIds: [ 1 ] }, { content: 'Two' } ],
+		mediaItems: { 1: { mimeType: 'video/mp4' } },
+	} );
+	assert.match( blueskyVideo.join( ' ' ), /images, not video/ );
+} );
+
+test( 'an X thread part takes up to 20 images or one video', () => {
+	const images = Object.fromEntries( Array.from( { length: 20 }, ( _, i ) => [ i + 1, { mimeType: 'image/jpeg' } ] ) );
+	const ok = validateThread( {
+		channels: [ { platform: 'x' } ],
+		parts: [ { content: 'One', mediaFileIds: Object.keys( images ).map( Number ) }, { content: 'Two', mediaFileIds: [ 21 ] } ],
+		mediaItems: { ...images, 21: { mimeType: 'video/mp4' } },
+	} );
+	assert.deepEqual( ok, [] );
 } );
