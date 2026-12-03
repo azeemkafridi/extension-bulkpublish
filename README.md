@@ -43,7 +43,7 @@ A three-way setting, not a checkbox, because the API distinguishes them: **Accou
 | Platform | Limit |
 |---|---|
 | Snapchat | 160 |
-| X | 280 |
+| X | 280 (25,000 with a paid X subscription) |
 | Bluesky | 300 |
 | Threads / Mastodon / Pinterest | 500 |
 | Google Business | 1,500 |
@@ -54,6 +54,8 @@ A three-way setting, not a checkbox, because the API distinguishes them: **Accou
 | YouTube | 5,000 |
 | Tumblr | 32,768 |
 | Facebook | 63,206 |
+
+X allows 25,000 characters to an account with a paid X subscription (Basic, Premium or Premium+). With several X accounts chosen, the smallest limit applies, so one standard account holds the caption at 280. An account that subscribed after it was connected needs reconnecting once in BulkPublish to get the longer limit.
 
 Snapchat is the tightest of the set — its caption is only ever used for a Spotlight description, and stories take no caption at all.
 

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.1 (2026-12-03)
+
+### Changed
+
+- **Long posts on X.** An X account with a paid X subscription (Basic, Premium
+  or Premium+) counts to 25,000 characters instead of 280. With several X
+  accounts chosen, the smallest limit applies, so one standard account holds
+  the caption at 280; the over-limit note says to reconnect an account that
+  subscribed after it was connected.
+- **Media limits match BulkPublish.** X posts take up to 20 images (was 4),
+  Instagram carousels up to 20 items (was 10), and a TikTok photo slideshow
+  can be a single image (was at least 2).
+
 ## 0.2.0 (2026-10-09)
 
 ### Added

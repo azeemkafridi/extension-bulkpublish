@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PLATFORM_LIMITS, platformLabel, approvalLabel } from '../lib/constants.js';
+import { PLATFORM_LIMITS, platformLabel, approvalLabel, limitsForChannels, xLongPostsAllowed } from '../lib/constants.js';
 import { overLimits } from '../lib/compose.js';
 
 /**
@@ -63,4 +63,20 @@ test( 'approvalLabel is empty for none/missing', () => {
 	assert.equal( approvalLabel( 'none' ), '' );
 	assert.equal( approvalLabel( undefined ), '' );
 	assert.equal( approvalLabel( 'pending' ), 'Awaiting approval' );
+} );
+
+test( 'a paid X subscription raises X to 25,000 unless a standard X account is also chosen', () => {
+	const premium = { platform: 'x', metadata: { xSubscription: 'premium_plus' } };
+	const basic = { platform: 'twitter', metadata: { xSubscription: 'Basic' } };
+	const standard = { platform: 'x', metadata: { xSubscription: 'None' } };
+	const old = { platform: 'x' };
+	assert.equal( xLongPostsAllowed( { xSubscription: 'Premium+' } ), true );
+	assert.equal( xLongPostsAllowed( { xSubscription: 'None' } ), false );
+	assert.equal( xLongPostsAllowed( null ), false );
+	assert.equal( limitsForChannels( [ premium, basic ] ).x, 25000 );
+	assert.equal( limitsForChannels( [ premium, basic ] ).twitter, 25000 );
+	assert.equal( limitsForChannels( [ premium, standard ] ).x, 280 );
+	assert.equal( limitsForChannels( [ premium, old ] ).x, 280 );
+	assert.equal( limitsForChannels( [] ).x, 280 );
+	assert.equal( limitsForChannels( [ premium ] ).snapchat, 160 );
 } );

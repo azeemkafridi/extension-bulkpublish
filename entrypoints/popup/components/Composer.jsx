@@ -5,7 +5,7 @@
  * %%title%% / %%link%% expand against that page at submit time.
  */
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { PLATFORM_LIMITS, platformLabel } from '@/lib/constants.js';
+import { X_LONG_POST_HINT, X_STANDARD_CHAR_LIMIT, limitsForChannels, platformLabel } from '@/lib/constants.js';
 import { errorMessage, isApprovalRequired } from '@/lib/api.js';
 import { buildPostBody, hasLink as detectLink, overLimits as checkLimits } from '@/lib/compose.js';
 import { resolveTokens } from '@/lib/prefill.js';
@@ -126,6 +126,11 @@ export function Composer( {
 			} ) ),
 		[ channels, state.channels ]
 	);
+	// X's limit depends on the chosen X accounts' subscriptions.
+	const limits = useMemo(
+		() => limitsForChannels( ( channels || [] ).filter( ( channel ) => ( state.channels || [] ).includes( channel.id ) ) ),
+		[ channels, state.channels ]
+	);
 	// A channel can be disconnected while the popup is closed. Remove IDs that
 	// no longer exist instead of leaving an invisible selection that satisfies
 	// the button's count check but is rejected by the API at submission time.
@@ -163,10 +168,10 @@ export function Composer( {
 				channels: selectedChannels,
 				parts: state.threadParts || [],
 				mediaItems: state.mediaItems || {},
-				limits: PLATFORM_LIMITS,
+				limits,
 			} )
 			: [],
-		[ postFormat, selectedChannels, state.threadParts ]
+		[ postFormat, selectedChannels, state.threadParts, limits ]
 	);
 	const resolvedPerChannel = useMemo( () => {
 		// A platform-specific caption has no meaning for a one-channel post.
@@ -204,9 +209,9 @@ export function Composer( {
 				platforms: selectedPlatforms,
 				content: resolvedCaption,
 				perPlatform: resolvedPerChannel,
-				limits: PLATFORM_LIMITS,
+				limits,
 			} ),
-		[ selectedPlatforms, resolvedCaption, resolvedPerChannel, postFormat ]
+		[ selectedPlatforms, resolvedCaption, resolvedPerChannel, postFormat, limits ]
 	);
 
 	const hasLink = useMemo(
@@ -217,11 +222,11 @@ export function Composer( {
 	);
 
 	const minLimit = useMemo( () => {
-		const limits = selectedPlatforms
-			.map( ( p ) => PLATFORM_LIMITS[ p ] )
+		const chosen = selectedPlatforms
+			.map( ( p ) => limits[ p ] )
 			.filter( Boolean );
-		return limits.length ? Math.min( ...limits ) : null;
-	}, [ selectedPlatforms ] );
+		return chosen.length ? Math.min( ...chosen ) : null;
+	}, [ selectedPlatforms, limits ] );
 	const hasMultipleChannels = ( state.channels || [] ).length > 1;
 	const customCaptionPlatforms = selectedPlatforms.filter( ( platform ) =>
 		String( state.perChannel?.[ platform ] || '' ).trim()
@@ -543,6 +548,7 @@ export function Composer( {
 				{ overLimits.map( ( o ) => (
 					<span className="bp-error-text" key={ o.platform }>
 						{ platformLabel( o.platform ) }: { o.length }/{ o.limit } characters
+						{ ( o.platform === 'x' || o.platform === 'twitter' ) && o.limit === X_STANDARD_CHAR_LIMIT ? ` ${ X_LONG_POST_HINT }` : '' }
 					</span>
 				) ) }
 			</div>
@@ -611,6 +617,7 @@ export function Composer( {
 					<ThreadField
 						client={ client }
 						channels={ selectedChannels }
+						limits={ limits }
 						parts={ state.threadParts || [ { content: '', mediaFileIds: [] }, { content: '', mediaFileIds: [] } ] }
 						mediaItems={ state.mediaItems || {} }
 						pageImage={ pageContext.image }

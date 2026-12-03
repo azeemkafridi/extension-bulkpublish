@@ -1,8 +1,7 @@
-import { PLATFORM_LIMITS } from '@/lib/constants.js';
 import { MediaField } from './MediaField.jsx';
 
-export function ThreadField( { client, channels, parts, mediaItems, pageImage, onChange, onPartMediaChange, onRemoveMedia } ) {
-	const limits = channels.map( ( channel ) => PLATFORM_LIMITS[ channel.platform ] ).filter( Boolean );
+export function ThreadField( { client, channels, limits: limitMap, parts, mediaItems, pageImage, onChange, onPartMediaChange, onRemoveMedia } ) {
+	const limits = channels.map( ( channel ) => limitMap[ channel.platform ] ).filter( Boolean );
 	const limit = limits.length ? Math.min( ...limits ) : null;
 	const update = ( index, patch ) => onChange( parts.map( ( part, i ) => i === index ? { ...part, ...patch } : part ) );
 	return (

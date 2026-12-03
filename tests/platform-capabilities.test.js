@@ -47,14 +47,41 @@ test( 'post type validation catches wrong media kind', () => {
 	} )[ 0 ], /no videos/ );
 } );
 
-test( 'photo slideshows require at least two images', () => {
-	const errors = validatePlatformMedia( {
+test( 'a photo slideshow takes a single image, and refuses none', () => {
+	const one = validatePlatformMedia( {
 		platforms: [ 'tiktok' ],
 		postTypes: { tiktok: 'photo_slideshow' },
 		mediaIds: [ 1 ],
 		mediaItems: { 1: { mimeType: 'image/jpeg' } },
 	} );
-	assert.match( errors[ 0 ], /at least 2/ );
+	assert.deepEqual( one, [] );
+	const none = validatePlatformMedia( {
+		platforms: [ 'tiktok' ],
+		postTypes: { tiktok: 'photo_slideshow' },
+		mediaIds: [],
+		mediaItems: {},
+	} );
+	assert.equal( none.length, 1 );
+} );
+
+test( 'X posts and Instagram carousels take up to 20 images', () => {
+	const ids = Array.from( { length: 20 }, ( _, i ) => i + 1 );
+	const items = Object.fromEntries( ids.map( ( id ) => [ id, { mimeType: 'image/jpeg' } ] ) );
+	const ok = validatePlatformMedia( {
+		platforms: [ 'x', 'instagram' ],
+		postTypes: { x: 'tweet', instagram: 'carousel' },
+		mediaIds: ids,
+		mediaItems: items,
+	} );
+	assert.deepEqual( ok, [] );
+	const over = validatePlatformMedia( {
+		platforms: [ 'x', 'instagram' ],
+		postTypes: { x: 'tweet', instagram: 'carousel' },
+		mediaIds: [ ...ids, 21 ],
+		mediaItems: { ...items, 21: { mimeType: 'image/jpeg' } },
+	} );
+	assert.ok( over.some( ( e ) => e.startsWith( 'X:' ) && /up to 20 images/.test( e ) ) );
+	assert.ok( over.some( ( e ) => e.startsWith( 'Instagram:' ) && /up to 20/.test( e ) ) );
 } );
 
 test( 'google business rejects known undersized images', () => {
