@@ -17,6 +17,7 @@ import { browser } from 'wxt/browser';
 import { PublishControl, usePublishingRun } from './PublishControl.jsx';
 import { CostTable } from './CostTable.jsx';
 import { insertAtCaret } from '@/lib/caret.js';
+import { ownFirstComments, withoutOwnFirstComment } from '@/lib/first-comment.js';
 import { PagePreview } from './PagePreview.jsx';
 import { SchedulePicker } from './SchedulePicker.jsx';
 import { PostTypeField } from './PostTypeField.jsx';
@@ -33,6 +34,9 @@ import {
 	isFutureSchedule,
 	submissionScheduleAt,
 } from '@/lib/schedule.js';
+
+// Networks that can post a first comment (the server's publishComment handlers).
+const FIRST_COMMENT_PLATFORMS = [ 'instagram', 'facebook', 'x', 'linkedin', 'threads', 'bluesky', 'youtube', 'mastodon', 'telegram' ];
 
 const browserTz = () => {
 	try {
@@ -646,7 +650,7 @@ export function Composer( {
 				</div>
 			) }
 
-			{ selectedChannels.some( ( channel ) => [ 'instagram', 'facebook', 'x', 'linkedin', 'threads', 'bluesky', 'youtube', 'mastodon' ].includes( channel.platform ) ) && (
+			{ selectedChannels.some( ( channel ) => FIRST_COMMENT_PLATFORMS.includes( channel.platform ) ) && (
 				<div className="bp-field">
 					<div className="bp-label">First comment</div>
 					<Textarea
@@ -655,6 +659,22 @@ export function Composer( {
 						placeholder="Posted as a reply after publishing (optional)"
 						style={ { minHeight: 64 } }
 					/>
+					{ ownFirstComments( state.platformSpecific, selectedPlatforms ).map( ( { platform, text } ) => (
+						<div className="bp-own-first-comment" key={ platform } data-testid={ `own-first-comment-${ platform }` }>
+							<span className="bp-hint">
+								{ text.trim()
+									? `${ platformLabel( platform ) } uses its own first comment: “${ text.length > 120 ? `${ text.slice( 0, 120 ) }…` : text }”`
+									: `${ platformLabel( platform ) } is set to post no first comment.` }
+							</span>
+							<button
+								type="button"
+								className="bp-stale-draft-action"
+								onClick={ () => set( { platformSpecific: withoutOwnFirstComment( state.platformSpecific, platform ) } ) }
+							>
+								Use the one above
+							</button>
+						</div>
+					) ) }
 				</div>
 			) }
 

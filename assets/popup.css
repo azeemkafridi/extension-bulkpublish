@@ -430,6 +430,28 @@ html {
 	color: var(--bp-accent-700);
 }
 
+/* A network's own first comment, listed under the First comment field: it wins
+   over the field, so it is shown with a way to drop it. */
+.bp-own-first-comment {
+	display: flex;
+	align-items: baseline;
+	gap: 10px;
+	margin-top: 8px;
+}
+
+.bp-own-first-comment .bp-hint {
+	flex: 1;
+	min-width: 0;
+	margin-top: 0;
+	color: var(--bp-stone-600);
+	overflow-wrap: anywhere;
+}
+
+.bp-own-first-comment .bp-stale-draft-action {
+	flex-shrink: 0;
+	font-size: var(--bp-text-xs);
+}
+
 /* Match caption → override to the override dropdown → custom textarea rhythm. */
 .bp-field + .bp-override-field {
 	margin-top: -8px;

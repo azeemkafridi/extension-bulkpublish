@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.2 (2026-12-11)
+
+### Changed
+
+- **A network's own first comment is shown.** A post can carry a different
+  first comment for one network, which BulkPublish posts there in place of the
+  post's own. Opening such a post used to hide it while it still won over the
+  First comment field. When every network gets the same comment it now opens
+  in the field; otherwise each network that has its own is listed under the
+  field, with "Use the one above" to drop it.
+- **Telegram** shows the First comment field: BulkPublish posts first comments
+  there too.
+
 ## 0.2.1 (2026-12-03)
 
 ### Changed
